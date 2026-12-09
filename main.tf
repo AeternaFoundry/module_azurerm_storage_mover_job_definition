@@ -10,5 +10,15 @@ resource "azurerm_storage_mover_job_definition" "storage_mover_job_definitions" 
   description              = each.value.description
   source_sub_path          = each.value.source_sub_path
   target_sub_path          = each.value.target_sub_path
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
