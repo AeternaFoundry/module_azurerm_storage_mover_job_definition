@@ -47,6 +47,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_mover_job_definitions : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_mover_project_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_mover_job_definitions : (
         length(v.source_name) > 0
       )
     ])
@@ -66,7 +74,7 @@ EOT
         contains(["Additive", "Mirror"], v.copy_mode)
       )
     ])
-    error_message = "must be one of: Additive, Mirror"
+    error_message = "must be one of: \"Additive\", \"Mirror\""
   }
   validation {
     condition = alltrue([
@@ -100,6 +108,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
